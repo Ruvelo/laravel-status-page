@@ -1,0 +1,79 @@
+{
+    "name": "ruvelo/laravel-status-page",
+    "description": "A public status page for Laravel: components, incidents with updates, planned maintenance, 90 days of history, feeds and a footer badge.",
+    "keywords": [
+        "laravel",
+        "status-page",
+        "statuspage",
+        "uptime",
+        "incidents",
+        "maintenance",
+        "monitoring",
+        "health-check"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "homepage": "https://github.com/Ruvelo/laravel-status-page",
+    "authors": [
+        {
+            "name": "François Bultez",
+            "homepage": "https://github.com/francoisbultez",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^12.4.1|^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.13",
+        "laravel/pint": "^1.32",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ruvelo\\StatusPage\\": "src/",
+            "Ruvelo\\StatusPage\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Ruvelo\\StatusPage\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Ruvelo\\StatusPage\\StatusPageServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "pint --test",
+        "format": "pint",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "support": {
+        "issues": "https://github.com/Ruvelo/laravel-status-page/issues",
+        "source": "https://github.com/Ruvelo/laravel-status-page"
+    },
+    "scripts-descriptions": {
+        "test": "Run the test suite",
+        "lint": "Check code style",
+        "format": "Fix code style",
+        "analyse": "Run static analysis",
+        "check": "Lint, analyse and test: what CI runs"
+    }
+}

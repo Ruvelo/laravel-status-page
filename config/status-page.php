@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Name
+    |--------------------------------------------------------------------------
+    |
+    | Shown in the header, page titles, feeds and emails. Usually your
+    | product's name.
+    |
+    */
+
+    'name' => env('STATUS_PAGE_NAME', env('APP_NAME', 'Status')),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Routing
+    |--------------------------------------------------------------------------
+    |
+    | The page lives at `path` (e.g. /status), its JSON at /{path}.json and
+    | its feeds at /{path}/feed.atom and /{path}/feed.rss. Everyone can read
+    | them. The manage screens are under /{path}/manage and need the
+    | `status-page-manage` gate, which lets nobody in until you define it;
+    | `manage_middleware` is added on top. Set `routes` to false to register
+    | your own (copy routes/web.php).
+    |
+    */
+
+    'routes' => true,
+
+    'path' => env('STATUS_PAGE_PATH', 'status'),
+
+    'domain' => env('STATUS_PAGE_DOMAIN'),
+
+    'middleware' => ['web'],
+
+    'manage_middleware' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Layout
+    |--------------------------------------------------------------------------
+    |
+    | null uses the package's own page. Set a view name (e.g. 'layouts.app')
+    | to render inside your app's layout instead: the pages fill the
+    | `section` you name (and a `title` section). `app` adds a link back to
+    | your product in the header.
+    |
+    */
+
+    'layout' => null,
+
+    'section' => 'content',
+
+    'app' => [
+        'label' => null,
+        'url' => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Page
+    |--------------------------------------------------------------------------
+    |
+    | `history_days` is how many days of daily bars each component shows.
+    | `recent_days` is how far back the "Past incidents" list on the main
+    | page goes; older ones are in the archive, `per_page` at a time.
+    | `feed` sets how many items the Atom and RSS feeds hold. Dates are
+    | shown in `timezone`.
+    |
+    */
+
+    'history_days' => 90,
+
+    'recent_days' => 7,
+
+    'per_page' => 20,
+
+    'feed' => 20,
+
+    'timezone' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | JSON
+    |--------------------------------------------------------------------------
+    |
+    | /{path}.json is read-only and public, with an
+    | Access-Control-Allow-Origin header so other sites can embed it.
+    |
+    */
+
+    'json' => [
+        'enabled' => (bool) env('STATUS_PAGE_JSON', true),
+        'cors' => '*',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cache
+    |--------------------------------------------------------------------------
+    |
+    | The overall status (for the badge and the JSON) is cached for this
+    | many seconds. Every change made through the package clears it at once,
+    | so this only matters for maintenance windows starting and ending on
+    | their own. 0 turns caching off.
+    |
+    */
+
+    'cache_seconds' => 60,
+
+    /*
+    |--------------------------------------------------------------------------
+    | HTTP checks (optional)
+    |--------------------------------------------------------------------------
+    |
+    | Off by default. When on, each component with a check URL is requested
+    | by `status-page:check`, which the package schedules every `every`
+    | minutes (null: schedule it yourself). After `failures` failures in a
+    | row it opens an incident for that component; with `auto_resolve` the
+    | next success resolves it again. Needs Laravel's scheduler running.
+    |
+    */
+
+    'checks' => [
+        'enabled' => (bool) env('STATUS_PAGE_CHECKS', false),
+        'every' => 1,
+        'failures' => 3,
+        'auto_resolve' => true,
+        'status' => 'major_outage',
+        'user_agent' => 'StatusPageCheck/1.0',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Subscriptions and webhooks (optional)
+    |--------------------------------------------------------------------------
+    |
+    | Off by default. With `subscriptions`, the page gets a "Get updates by
+    | email" form: people confirm their address through a link, and then
+    | hear about new incidents, their updates and planned maintenance. Every
+    | email has an unsubscribe link. Needs a working mailer.
+    |
+    | `webhooks` are URLs of your own (Slack, Discord, your chat ops) that
+    | get a JSON POST for the same events.
+    |
+    */
+
+    'subscriptions' => [
+        'enabled' => (bool) env('STATUS_PAGE_SUBSCRIPTIONS', false),
+        'rate_limit' => 5,
+    ],
+
+    'webhooks' => array_values(array_filter(explode(',', (string) env('STATUS_PAGE_WEBHOOKS', '')))),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Database
+    |--------------------------------------------------------------------------
+    |
+    | The package's tables are named with this prefix. Set `run_migrations`
+    | to false if you publish the migrations and run them yourself.
+    |
+    */
+
+    'table_prefix' => 'status_',
+
+    'run_migrations' => true,
+
+];
