@@ -77,7 +77,7 @@ final class Presenter
             'started_at' => $incident->started_at->toIso8601String(),
             'resolved_at' => $incident->resolved_at?->toIso8601String(),
             'url' => $incident->url(),
-            'components' => $incident->components->map(fn (Component $c) => [
+            'components' => $incident->publicComponents()->map(fn (Component $c) => [
                 'id' => $c->id,
                 'name' => $c->name,
                 'status' => $incident->statusFor($c)->value,
@@ -103,7 +103,7 @@ final class Presenter
             'starts_at' => $maintenance->starts_at->toIso8601String(),
             'ends_at' => $maintenance->endsAt()->toIso8601String(),
             'url' => $maintenance->url(),
-            'components' => $maintenance->components->map(fn (Component $c) => ['id' => $c->id, 'name' => $c->name])->values()->all(),
+            'components' => $maintenance->publicComponents()->map(fn (Component $c) => ['id' => $c->id, 'name' => $c->name])->values()->all(),
         ];
     }
 }

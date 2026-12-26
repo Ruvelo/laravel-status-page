@@ -83,6 +83,17 @@ class Incident extends Model
     }
 
     /**
+     * The affected components the public may see: hidden ones are left
+     * out of the page, the feeds, /status.json, webhooks and emails.
+     *
+     * @return Collection<int, Component>
+     */
+    public function publicComponents(): Collection
+    {
+        return $this->components->filter(fn (Component $c): bool => (bool) $c->getAttribute('visible'))->values();
+    }
+
+    /**
      * @param  Builder<self>  $query
      * @return Builder<self>
      */

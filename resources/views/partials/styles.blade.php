@@ -1,5 +1,5 @@
 @once
-<style>
+<style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     /* Ruvelo house style, scoped to .sp so it can't leak into a host layout.
        Override any --status-* variable on .sp to re-theme. */
     @include('status-page::partials.tokens', ['scope' => '.sp'])

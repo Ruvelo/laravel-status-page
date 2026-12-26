@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ruvelo\StatusPage\Tests\Feature;
 
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -40,6 +42,54 @@ class SubscriptionTest extends TestCase
 
         StatusPage::openIncident('Down', 'Down.');
         Notification::assertNotSentTo($subscriber, StatusUpdate::class);
+    }
+
+    public function test_signing_up_again_resends_the_link_only_after_a_cooldown(): void
+    {
+        config(['status-page.subscriptions.enabled' => true]);
+        Notification::fake();
+
+        StatusPage::subscribe('ada@example.com');
+        StatusPage::subscribe('Ada@example.com');
+        StatusPage::subscribe('ada@example.com');
+        $subscriber = Subscriber::query()->sole();
+        Notification::assertSentToTimes($subscriber, ConfirmSubscription::class, 1);
+
+        $this->travel(301)->seconds();
+        StatusPage::subscribe('ada@example.com');
+        Notification::assertSentToTimes($subscriber, ConfirmSubscription::class, 2);
+    }
+
+    public function test_the_cooldown_can_be_turned_off(): void
+    {
+        config(['status-page.subscriptions.enabled' => true, 'status-page.subscriptions.resend_after' => 0]);
+        Notification::fake();
+
+        StatusPage::subscribe('ada@example.com');
+        StatusPage::subscribe('ada@example.com');
+
+        Notification::assertSentToTimes(Subscriber::query()->sole(), ConfirmSubscription::class, 2);
+    }
+
+    public function test_the_confirmation_email_is_queued(): void
+    {
+        $this->assertInstanceOf(ShouldQueue::class, new ConfirmSubscription);
+    }
+
+    public function test_unconfirmed_sign_ups_are_kept_unless_pruning_is_on(): void
+    {
+        $old = Subscriber::query()->create(['email' => 'old@example.com']);
+        $old->forceFill(['created_at' => Carbon::now()->subDays(40)])->save();
+        $confirmed = Subscriber::query()->create(['email' => 'ada@example.com', 'confirmed_at' => now()]);
+        $confirmed->forceFill(['created_at' => Carbon::now()->subDays(40)])->save();
+        Subscriber::query()->create(['email' => 'new@example.com']);
+
+        $this->artisan('model:prune', ['--model' => [Subscriber::class]])->assertSuccessful();
+        $this->assertSame(3, Subscriber::query()->count());
+
+        config(['status-page.subscriptions.prune_unconfirmed_after_days' => 30]);
+        $this->artisan('model:prune', ['--model' => [Subscriber::class]])->assertSuccessful();
+        $this->assertEqualsCanonicalizing(['ada@example.com', 'new@example.com'], Subscriber::query()->pluck('email')->all());
     }
 
     public function test_confirming_through_the_signed_link(): void

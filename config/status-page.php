@@ -145,6 +145,11 @@ return [
     | hear about new incidents, their updates and planned maintenance. Every
     | email has an unsubscribe link. Needs a working mailer.
     |
+    | `resend_after` is how many seconds pass before signing up again with
+    | the same address sends another confirmation email (0: every time).
+    | Set `prune_unconfirmed_after_days` and schedule `model:prune` (see the
+    | README) to delete sign-ups that were never confirmed.
+    |
     | `webhooks` are URLs of your own (Slack, Discord, your chat ops) that
     | get a JSON POST for the same events.
     |
@@ -153,6 +158,8 @@ return [
     'subscriptions' => [
         'enabled' => (bool) env('STATUS_PAGE_SUBSCRIPTIONS', false),
         'rate_limit' => 5,
+        'resend_after' => 300,
+        'prune_unconfirmed_after_days' => null,
     ],
 
     'webhooks' => array_values(array_filter(explode(',', (string) env('STATUS_PAGE_WEBHOOKS', '')))),

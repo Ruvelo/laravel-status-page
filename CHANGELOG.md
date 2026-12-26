@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+### Fixed
+
+- Hidden components were named in public when an incident or maintenance window affected them: in `/status.json`, the Atom and RSS feeds, the "Affects" lines on the page and the archive, the incident page, webhooks and subscriber emails. They are now left out everywhere public, as the README always said.
+- Each sign-up resent the confirmation email, limited only per IP. The same address now gets at most one every `subscriptions.resend_after` seconds (300; `0` restores the old behaviour).
+
+### Changed
+
+- The confirmation email is queued, like the update emails. With the `sync` queue it is still sent at once; with another queue it needs the worker the update emails already need.
+- The inline `<style>` tags (page, layout, badge) carry the CSP nonce set with `Vite::useCspNonce()`. No change without one.
+
+### Added
+
+- `subscriptions.prune_unconfirmed_after_days` (off by default): `model:prune` deletes sign-ups never confirmed in that many days.
+- CI runs the suite on MySQL 8.4, MariaDB 11 and PostgreSQL 17 as well as SQLite.
+
 ## [1.0.0] - 2026-12-04
 
 First release.
@@ -28,5 +45,6 @@ First release.
 - Laravel Boost guidelines in `resources/boost/guidelines/core.blade.php`.
 - The pages can render inside the app's own layout (`layout`, `section`).
 
-[Unreleased]: https://github.com/Ruvelo/laravel-status-page/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-status-page/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Ruvelo/laravel-status-page/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-status-page/releases/tag/v1.0.0

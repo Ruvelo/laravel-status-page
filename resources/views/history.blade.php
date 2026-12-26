@@ -15,7 +15,7 @@
                 <div class="sp-card-meta" style="margin: 0">
                     <span class="sp-chip">{{ $incident->impact->label() }}</span>
                     <span>{{ $incident->started_at->setTimezone($timezone)->translatedFormat('j M, H:i') }} · {{ __('status-page::status.lasted', ['duration' => $incident->duration()]) }}</span>
-                    @include('status-page::partials.affects', ['components' => $incident->components])
+                    @include('status-page::partials.affects', ['components' => $incident->publicComponents()])
                 </div>
             </article>
         @endforeach

@@ -527,7 +527,8 @@ final class StatusPage
 
     /**
      * Signs an address up and emails it a confirmation link. Nothing else
-     * is sent until it's confirmed. Signing up again resends the link.
+     * is sent until it's confirmed. Signing up again resends the link, at
+     * most once every `subscriptions.resend_after` seconds per address.
      */
     public static function subscribe(string $email, ?string $locale = null): Subscriber
     {
@@ -536,11 +537,27 @@ final class StatusPage
             ['locale' => $locale ?? app()->getLocale()],
         );
 
-        if ($subscriber->confirmed_at === null) {
+        if ($subscriber->confirmed_at === null && self::mayResendConfirmation($subscriber)) {
             $subscriber->notify(new ConfirmSubscription);
         }
 
         return $subscriber;
+    }
+
+    /**
+     * True once per `subscriptions.resend_after` seconds for an address,
+     * so the form can't be used to flood someone's inbox.
+     */
+    private static function mayResendConfirmation(Subscriber $subscriber): bool
+    {
+        $seconds = config('status-page.subscriptions.resend_after', 300);
+        $seconds = is_numeric($seconds) ? (int) $seconds : 300;
+
+        if ($seconds <= 0) {
+            return true;
+        }
+
+        return Cache::add('status-page:confirm:'.sha1($subscriber->email), true, $seconds);
     }
 
     public static function confirm(Subscriber $subscriber): Subscriber
