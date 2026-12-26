@@ -1,5 +1,5 @@
 @once
-<style>
+<style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     @include('status-page::partials.tokens', ['scope' => '.status-badge'])
     .status-badge { display: inline-flex; align-items: center; gap: .45rem; font: 500 .8125rem/1.4 var(--status-sans); color: var(--status-text-2) !important; text-decoration: none !important; background: none; }
     a.status-badge:hover { color: var(--status-ink) !important; }

@@ -47,7 +47,7 @@ class StatusUpdate extends Notification implements ShouldQueue
                 ->line('**'.$this->update->state->label().'** · '.$this->update->created_at->setTimezone(StatusPage::timezone())->translatedFormat('j M Y, H:i T'))
                 ->line($this->update->body);
 
-            $components = $this->incident->components()->pluck('name')->all();
+            $components = $this->incident->components()->where(StatusPage::table('components').'.visible', true)->pluck('name')->all();
             if ($components !== []) {
                 $mail->line(__('status-page::status.affects', ['components' => implode(', ', $components)]));
             }

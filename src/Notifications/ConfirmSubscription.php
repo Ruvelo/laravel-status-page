@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Ruvelo\StatusPage\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Ruvelo\StatusPage\Models\Subscriber;
 use Ruvelo\StatusPage\StatusPage;
 
 /**
- * The "confirm your subscription" email. Sent at once, not queued, so
- * the link arrives while the person is still looking for it.
+ * The "confirm your subscription" email. Queued like the status updates,
+ * so a slow mailer doesn't hold up the sign-up form; with the `sync`
+ * queue it's still sent at once.
  */
-class ConfirmSubscription extends Notification
+class ConfirmSubscription extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     /**
      * @return list<string>
      */

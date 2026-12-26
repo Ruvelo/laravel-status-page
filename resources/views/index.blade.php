@@ -17,7 +17,7 @@
                 <div class="sp-card-meta">
                     <span class="sp-chip">{{ $incident->impact->label() }}</span>
                     <span>{{ __('status-page::status.ongoing_for', ['duration' => $incident->duration()]) }}</span>
-                    @include('status-page::partials.affects', ['components' => $incident->components])
+                    @include('status-page::partials.affects', ['components' => $incident->publicComponents()])
                 </div>
                 @include('status-page::partials.timeline', ['incident' => $incident])
             </article>

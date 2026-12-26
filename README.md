@@ -17,6 +17,8 @@
 
 A public status page for your Laravel app: components, incidents with updates, planned maintenance and 90 days of history, managed from your own admin.
 
+Built to [the Ruvelo Five](https://ruvelo.github.io/#five): compact, correct, clear, complete, customisable.
+
 ## Quick start
 
 ```
@@ -67,7 +69,7 @@ Your own URLs (Slack, Discord, your chat ops) get a JSON POST for the same event
 
 ### Components
 
-A component is a part of your product people rely on: "API", "Dashboard", "Emails". Give components the same **group** to show them together ("Core", "Integrations"), and a **position** to order them. Hidden components can still be used in incidents; they just don't show.
+A component is a part of your product people rely on: "API", "Dashboard", "Emails". Give components the same **group** to show them together ("Core", "Integrations"), and a **position** to order them. Hidden components can still be used in incidents; they just don't show: the page, the feeds, `/status.json`, webhooks and emails never name them, so an incident that only affects hidden components reads as one with no listed components.
 
 Each component has its own status, which you set by hand (usually Operational). What the page shows is the worst of that status, the open incidents that affect it and maintenance in progress. So an incident marks a component down, and resolving the incident brings it back without you touching the component.
 
@@ -163,8 +165,13 @@ STATUS_PAGE_SUBSCRIPTIONS=true
 The page gets a "Get updates by email" form (and a **Subscribe** link in the header). Signing up sends a confirmation email; nothing else is sent until the address is confirmed. Confirmed subscribers get an email when an incident opens, for each update, when it's resolved, and when maintenance is scheduled, in the language they signed up in. Every email has an unsubscribe link.
 
 - Confirm and unsubscribe links are signed, and open a page with a button, so a mail scanner opening them changes nothing.
-- The form is rate limited (`subscriptions.rate_limit` a minute per IP) and has a honeypot field.
-- Update emails are queued: run a queue worker (or use the `sync` queue). The confirmation email is sent straight away.
+- The form is rate limited (`subscriptions.rate_limit` a minute per IP) and has a honeypot field. Signing up again with the same address resends the confirmation at most once every `subscriptions.resend_after` seconds (5 minutes), so the form can't flood someone's inbox.
+- All emails, the confirmation included, are queued: run a queue worker (or use the `sync` queue, which sends them straight away).
+- Sign-ups that are never confirmed stay until you remove them. To delete them after a number of days, set `subscriptions.prune_unconfirmed_after_days` and schedule Laravel's pruning for the model:
+
+  ```php
+  Schedule::command('model:prune', ['--model' => [\Ruvelo\StatusPage\Models\Subscriber::class]])->daily();
+  ```
 - **Manage → Subscribers** lists them, and lets you remove one.
 
 It's deliberately simple: one list, everything or nothing. There are no per-component subscriptions, SMS or Slack apps.
@@ -198,6 +205,8 @@ The colours are CSS variables, scoped to the page and the badge, using the Ruvel
 ```css
 .sp, .status-badge { --status-accent: #0e7c66; --status-accent-soft: #e6f5f1; }
 ```
+
+The inline `<style>` tags carry your CSP nonce when you set one with `Vite::useCspNonce()`.
 
 Light and dark follow each person's system setting, or your app's `data-theme="dark"` / `.dark`.
 
@@ -364,13 +373,17 @@ php artisan vendor:publish --tag=status-page-config
 | `checks.user_agent` | `StatusPageCheck/1.0` | Sent with checks and webhooks |
 | `subscriptions.enabled` | `false` (`STATUS_PAGE_SUBSCRIPTIONS`) | Email updates |
 | `subscriptions.rate_limit` | `5` | Sign-ups a minute per IP |
+| `subscriptions.resend_after` | `300` | Seconds before the same address gets another confirmation email; `0` for every sign-up |
+| `subscriptions.prune_unconfirmed_after_days` | `null` | Delete unconfirmed sign-ups this old with `model:prune`; `null` keeps them |
 | `webhooks` | `[]` (`STATUS_PAGE_WEBHOOKS`, comma-separated) | URLs that get a JSON POST for each event |
 | `table_prefix` | `status_` | The package's tables: `{prefix}components`, `{prefix}incidents`, `{prefix}incident_updates`, `{prefix}incident_component`, `{prefix}maintenances`, `{prefix}maintenance_component` and `{prefix}subscribers` |
 | `run_migrations` | `true` | Set to `false` if you publish the migrations and run them yourself (`--tag=status-page-migrations`) |
 
 ## Upgrading
 
-This is the first release; there is nothing to upgrade from yet. Notes for future versions will be here, newest first.
+### To 1.1
+
+Nothing to do. Hidden components are no longer named in public, the confirmation email is now queued (like the update emails), and signing up again within 5 minutes no longer resends it. See the [changelog](CHANGELOG.md).
 
 ## Contributing
 

@@ -68,6 +68,17 @@ class Maintenance extends Model
             ->orderBy(StatusPage::table('components').'.id');
     }
 
+    /**
+     * The affected components the public may see: hidden ones are left
+     * out of the page, the feeds, /status.json, webhooks and emails.
+     *
+     * @return Collection<int, Component>
+     */
+    public function publicComponents(): Collection
+    {
+        return $this->components->filter(fn (Component $c): bool => (bool) $c->getAttribute('visible'))->values();
+    }
+
     public function state(?Carbon $at = null): MaintenanceState
     {
         $at ??= Carbon::now();

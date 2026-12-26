@@ -6,7 +6,7 @@
     <title>@hasSection('title')@yield('title') · @endif{{ \Ruvelo\StatusPage\StatusPage::name() }} {{ mb_strtolower(__('status-page::status.title')) }}</title>
     @include('status-page::partials.meta')
     @include('status-page::partials.styles')
-    <style>
+    <style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
         body.sp { margin: 0; min-height: 100vh; }
         body.sp::before { content: ""; position: fixed; inset: 0 0 auto; height: 3px; z-index: 40; background: linear-gradient(90deg, var(--status-accent), var(--status-accent-2)); }
     </style>

@@ -6,6 +6,7 @@ namespace Ruvelo\StatusPage\Tests\Feature;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Vite;
 use Ruvelo\StatusPage\Models\Component;
 use Ruvelo\StatusPage\StatusPage;
 use Ruvelo\StatusPage\Tests\TestCase;
@@ -34,7 +35,19 @@ class PresentationTest extends TestCase
     {
         $html = Blade::render('<x-status-page::badge /><x-status-page::badge />');
 
-        $this->assertSame(1, substr_count($html, '<style>'));
+        $this->assertSame(1, substr_count($html, '<style'));
+    }
+
+    public function test_inline_styles_carry_the_csp_nonce_when_there_is_one(): void
+    {
+        $this->assertStringNotContainsString('nonce=', (string) $this->get('/status')->getContent());
+
+        Vite::useCspNonce('abc123');
+
+        $html = (string) $this->get('/status')->getContent();
+        $this->assertSame(substr_count($html, '<style'), substr_count($html, 'nonce="abc123"'));
+        $this->assertGreaterThan(0, substr_count($html, '<style'));
+        $this->assertStringContainsString('nonce="abc123"', Blade::render('<x-status-page::badge />'));
     }
 
     public function test_the_page_has_light_and_dark_mode_and_no_scripts(): void

@@ -12,9 +12,9 @@
             <span>{{ __('status-page::status.started', ['time' => $incident->started_at->setTimezone($timezone)->translatedFormat('j M Y, H:i T')]) }}</span>
             <span>{{ __($incident->isOpen() ? 'status-page::status.ongoing_for' : 'status-page::status.lasted', ['duration' => $incident->duration()]) }}</span>
         </div>
-        @if ($incident->components->isNotEmpty())
+        @if ($incident->publicComponents()->isNotEmpty())
             <ul class="sp-row" style="list-style: none; padding: 0; margin: 0 0 1rem" aria-label="{{ __('status-page::status.manage.affected') }}">
-                @foreach ($incident->components as $component)
+                @foreach ($incident->publicComponents() as $component)
                     <li class="sp-chip sp-chip--quiet">{{ $component->name }} · {{ $incident->statusFor($component)->label() }}</li>
                 @endforeach
             </ul>
