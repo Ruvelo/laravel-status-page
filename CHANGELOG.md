@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The pages can sit inside your own layout, in your colours, with no views to publish: `STATUS_PAGE_LAYOUT` and `STATUS_PAGE_SECTION` (or the shared `RUVELO_LAYOUT` and `RUVELO_SECTION`) name your layout and its section, `STATUS_PAGE_HEAD_SECTION` puts the styles in your `<head>`, and the `--ruvelo-*` CSS variables carry your colours, font and radius. The badge takes the same colours. A layout that fails to render falls back to the package's own page, so the status page stays up. Without them nothing changes.
+
+### Changed
+
+- The `layout` setting is now an array (`view`, `section`, `head_section`). The 1.x `'layout' => 'layouts.app'` and `section` settings keep working; a config file you published before doesn't read the new `.env` lines until you add the array.
+- The pages are wrapped in `.ruvelo-status-page` instead of `.sp`, and their rules carry no extra weight, so your own CSS wins inside your layout. The `sp-` classes are unchanged, and views you published keep working: the styles still apply to `.sp`.
+
 ## [1.1.0] - 2026-12-26
 
 ### Fixed

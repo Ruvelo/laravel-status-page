@@ -42,19 +42,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Layout
+    | Your layout
     |--------------------------------------------------------------------------
     |
-    | null uses the package's own page. Set a view name (e.g. 'layouts.app')
-    | to render inside your app's layout instead: the pages fill the
-    | `section` you name (and a `title` section). `app` adds a link back to
-    | your product in the header.
+    | By default the pages stand on their own. Name one of your layouts
+    | (e.g. `layouts.app`) and they sit inside that layout's `section`, under
+    | your header and above your footer. Their styles and <head> tags go in
+    | `head_section` if you name one, else at the top of the page and in a
+    | `status-page-head` stack. They take your colours from the --ruvelo-*
+    | CSS variables (see the README). The RUVELO_* settings are shared by
+    | every Ruvelo package with pages. If your layout fails to render, the
+    | pages show on their own instead, so the status page stays up. `app`
+    | adds a link back to your product in the header.
     |
     */
 
-    'layout' => null,
-
-    'section' => 'content',
+    'layout' => [
+        'view' => env('STATUS_PAGE_LAYOUT', env('RUVELO_LAYOUT')),
+        'section' => env('STATUS_PAGE_SECTION', env('RUVELO_SECTION', 'content')),
+        'head_section' => env('STATUS_PAGE_HEAD_SECTION', env('RUVELO_HEAD_SECTION')),
+    ],
 
     'app' => [
         'label' => null,

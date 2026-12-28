@@ -61,7 +61,7 @@ class PresentationTest extends TestCase
         $this->assertStringContainsString('rel="alternate" type="application/atom+xml"', $html);
     }
 
-    public function test_pages_can_use_the_apps_layout(): void
+    public function test_the_1x_layout_and_section_settings_still_work(): void
     {
         View::addLocation(__DIR__.'/../Fixtures/views');
         config(['status-page.layout' => 'host', 'status-page.section' => 'main']);
@@ -70,7 +70,7 @@ class PresentationTest extends TestCase
         $this->get('/status')
             ->assertOk()
             ->assertSeeInOrder(['HOST HEADER', 'All systems operational', 'API', 'HOST FOOTER'])
-            ->assertSee('<div class="sp">', false);
+            ->assertSee('<div class="ruvelo-status-page ruvelo-status-page--embedded">', false);
     }
 
     public function test_it_speaks_french_spanish_and_german(): void
