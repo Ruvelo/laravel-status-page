@@ -8,12 +8,13 @@ use Ruvelo\StatusPage\Http\Controllers\Manage;
 use Ruvelo\StatusPage\Http\Controllers\StatusController;
 use Ruvelo\StatusPage\Http\Controllers\SubscriberController;
 use Ruvelo\StatusPage\Http\Middleware\AuthorizeManaging;
+use Ruvelo\StatusPage\Http\Middleware\FallBackToOwnPage;
 
 $path = trim((string) config('status-page.path', 'status'), '/');
 
 Route::group([
     'domain' => config('status-page.domain'),
-    'middleware' => config('status-page.middleware', ['web']),
+    'middleware' => [...(array) config('status-page.middleware', ['web']), FallBackToOwnPage::class],
     'as' => 'status-page.',
 ], function () use ($path) {
     // /status.json sits next to the page rather than under it.

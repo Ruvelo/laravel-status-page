@@ -79,5 +79,5 @@ Maintenance::factory()->inProgress()->affecting($api)->create();
 - Don't write to the `status_*` tables or models directly to change what the page shows: the overall status is cached, and events, emails and webhooks would be skipped. Use `StatusPage::*`.
 - Don't build a second status endpoint for other sites: `/status.json` is public, read-only and sends `Access-Control-Allow-Origin`.
 - Don't add `auth` to `status-page.middleware`: the page is meant to be public. The manage screens are already behind the gate; add extra middleware with `status-page.manage_middleware`.
-- To restyle, override the `--status-*` CSS variables or publish the views (`php artisan vendor:publish --tag=status-page-views`); to use the app's layout, set `status-page.layout` (and `status-page.section`).
+- To use the app's layout and colours, set `STATUS_PAGE_LAYOUT` (and `STATUS_PAGE_SECTION`, or the shared `RUVELO_LAYOUT` / `RUVELO_SECTION`) and the `--ruvelo-*` CSS variables; to restyle further, override the `--status-*` CSS variables or publish the views (`php artisan vendor:publish --tag=status-page-views`).
 @endverbatim

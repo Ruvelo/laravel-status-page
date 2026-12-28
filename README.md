@@ -200,24 +200,39 @@ The page, the history, the feeds and the JSON are public. Everything under `/sta
 
 ## Making it look like your app
 
-The colours are CSS variables, scoped to the page and the badge, using the Ruvelo house style. Override any of them in your own CSS:
+Two lines in `.env` put the pages inside your own layout, under your header and above your footer:
+
+```
+STATUS_PAGE_LAYOUT=layouts.app
+STATUS_PAGE_SECTION=content
+```
+
+`STATUS_PAGE_LAYOUT` is your Blade layout and `STATUS_PAGE_SECTION` the section it prints the page in (`content` by default). The page's styles are printed at the top of the page and its `<head>` tags pushed to a `status-page-head` stack; set `STATUS_PAGE_HEAD_SECTION=head` to put both in your layout's `<head>` section instead. Page titles go in your layout's `title` section.
+
+Then give it your colours, once, in your own CSS:
 
 ```css
-.sp, .status-badge { --status-accent: #0e7c66; --status-accent-soft: #e6f5f1; }
+:root {
+    --ruvelo-bg: var(--your-background);
+    --ruvelo-ink: var(--your-text);
+    --ruvelo-line: var(--your-borders);
+    --ruvelo-muted: var(--your-secondary-text);
+    --ruvelo-accent: var(--your-brand);
+    --ruvelo-on-accent: #fff;            /* text on the accent */
+    --ruvelo-font: var(--your-font);
+    --ruvelo-radius: 10px;
+}
 ```
 
-The inline `<style>` tags carry your CSP nonce when you set one with `Vite::useCspNonce()`.
+Point them at your own variables and the page follows your dark mode, whatever switches it. Every one is optional; the rest of the page's shades, and the green, amber and red of the statuses, are worked out from them. The page doesn't change yours: its rules only apply inside `.ruvelo-status-page` and carry no extra weight, so any rule of yours wins (`.ruvelo-status-page h1 { … }`). The badge takes your font, text colour and accent too.
 
-Light and dark follow each person's system setting, or your app's `data-theme="dark"` / `.dark`.
+A status page has to stay up when your app is in trouble, so if your layout fails to render, the page is shown on its own instead, in the house style. The error is still reported.
 
-To put the pages inside your app's chrome, point `layout` at your layout. The pages fill the `section` you name and push their `<head>` tags to a `status-page-head` stack if your layout has one:
+These settings are shared by every Ruvelo package with pages: `RUVELO_LAYOUT`, `RUVELO_SECTION` and `RUVELO_HEAD_SECTION` work for all of them, and the `STATUS_PAGE_*` ones override them for the status page alone. Nothing is copied into your app, so updates keep working.
 
-```php
-'layout' => 'layouts.app',
-'section' => 'content',
-```
+Without `STATUS_PAGE_LAYOUT` the status page is a page of its own in the Ruvelo house style, light or dark with each person's system setting, or your app's `data-theme="dark"` / `.dark`. Its colours are `--status-*` CSS variables on `.ruvelo-status-page` and `.status-badge`. To change it beyond that, publish the views (`--tag=status-page-views`) or the translations (`--tag=status-page-translations`); you then keep the views up to date yourself.
 
-For full control, publish the views (`--tag=status-page-views`) or the translations (`--tag=status-page-translations`).
+The inline `<style>` tags carry your [CSP nonce](https://laravel.com/docs/vite#content-security-policy-csp-nonce) when you set one with `Vite::useCspNonce()`.
 
 ## For developers
 
@@ -354,8 +369,9 @@ php artisan vendor:publish --tag=status-page-config
 | `middleware` | `['web']` | Applied to every route; add `auth` to make the page private |
 | `manage_middleware` | `[]` | Added to the manage screens, on top of the gate |
 | `routes` | `true` | Set to `false` to register routes yourself (copy `routes/web.php`) |
-| `layout` | `null` | Your layout view for the pages; `null` uses the package's own |
-| `section` | `content` | The section of your layout the pages fill |
+| `layout.view` | `null` (`STATUS_PAGE_LAYOUT`, `RUVELO_LAYOUT`) | Your layout view for the pages; `null` uses the package's own |
+| `layout.section` | `content` (`STATUS_PAGE_SECTION`, `RUVELO_SECTION`) | The section of your layout the pages fill |
+| `layout.head_section` | `null` (`STATUS_PAGE_HEAD_SECTION`, `RUVELO_HEAD_SECTION`) | The section of your layout's `<head>` the styles go in |
 | `app.label`, `app.url` | `null` | A link back to your product in the header |
 | `history_days` | `90` | Days of bars per component |
 | `recent_days` | `7` | Days of "Past incidents" on the main page |

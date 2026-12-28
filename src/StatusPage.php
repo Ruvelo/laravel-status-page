@@ -69,13 +69,34 @@ final class StatusPage
 
     /**
      * The view the pages extend: the package's own page, or one that
-     * renders inside your layout (`layout` and `section`).
+     * renders inside your layout.
      */
     public static function layout(): string
     {
-        $layout = config('status-page.layout');
+        return self::hostLayout() === null ? 'status-page::layout' : 'status-page::embedded';
+    }
 
-        return is_string($layout) && $layout !== '' ? 'status-page::embedded' : 'status-page::layout';
+    /**
+     * Your layout, its section and head section, or null when the pages
+     * stand on their own. The 1.x `layout` string and `section` still work.
+     *
+     * @return array{view: string, section: string, head_section: ?string}|null
+     */
+    public static function hostLayout(): ?array
+    {
+        $layout = config('status-page.layout');
+        $layout = is_array($layout) ? $layout : ['view' => $layout, 'section' => config('status-page.section')];
+        [$view, $section, $head] = [$layout['view'] ?? null, $layout['section'] ?? null, $layout['head_section'] ?? null];
+
+        if (! is_string($view) || $view === '') {
+            return null;
+        }
+
+        return [
+            'view' => $view,
+            'section' => is_string($section) && $section !== '' ? $section : 'content',
+            'head_section' => is_string($head) && $head !== '' ? $head : null,
+        ];
     }
 
     public static function checksEnabled(): bool
