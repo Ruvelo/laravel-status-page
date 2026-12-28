@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
 ### Added
 
 - The pages can sit inside your own layout, in your colours, with no views to publish: `STATUS_PAGE_LAYOUT` and `STATUS_PAGE_SECTION` (or the shared `RUVELO_LAYOUT` and `RUVELO_SECTION`) name your layout and its section, `STATUS_PAGE_HEAD_SECTION` puts the styles in your `<head>`, and the `--ruvelo-*` CSS variables carry your colours, font and radius. The badge takes the same colours. A layout that fails to render falls back to the package's own page, so the status page stays up. Without them nothing changes.
@@ -54,6 +56,7 @@ First release.
 - Laravel Boost guidelines in `resources/boost/guidelines/core.blade.php`.
 - The pages can render inside the app's own layout (`layout`, `section`).
 
-[Unreleased]: https://github.com/Ruvelo/laravel-status-page/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-status-page/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Ruvelo/laravel-status-page/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Ruvelo/laravel-status-page/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-status-page/releases/tag/v1.0.0
